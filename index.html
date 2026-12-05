@@ -1415,31 +1415,38 @@ function drawWave(ts){
     var n = waveData.length;
     var grad = vctx.createLinearGradient(0, mid-amp, 0, mid+amp);
     grad.addColorStop(0, 'rgba(246,200,122,.95)');
-    grad.addColorStop(0.5, 'rgba(255,244,214,.75)');
-    grad.addColorStop(1, 'rgba(157,141,241,.25)');
+    grad.addColorStop(0.5, 'rgba(255,244,214,.72)');
+    grad.addColorStop(1, 'rgba(157,141,241,.22)');
 
-    vctx.beginPath();
-    for (var i=0;i<n;i+=2){
-      var x = (i/(n-1))*W;
-      var v = (waveData[i]-128)/128;
-      var y = mid + v*amp;
-      if (i === 0) vctx.moveTo(x,y); else vctx.lineTo(x,y);
+    /* smooth the trace so it reads as a glow, not a seismograph */
+    var pts = [], step = 2, win = 4, k;
+    for (var i=0;i<n;i+=step){
+      var sum = 0, cnt = 0;
+      for (k=-win;k<=win;k++){
+        var ii = i+k;
+        if (ii >= 0 && ii < n){ sum += (waveData[ii]-128)/128; cnt++; }
+      }
+      pts.push({x:(i/(n-1))*W, y: mid + (sum/cnt)*amp*0.92});
     }
-    vctx.lineWidth = 1.8;
+    vctx.beginPath();
+    vctx.moveTo(pts[0].x, pts[0].y);
+    for (k=1;k<pts.length-1;k++){
+      var xc = (pts[k].x + pts[k+1].x)/2;
+      var yc = (pts[k].y + pts[k+1].y)/2;
+      vctx.quadraticCurveTo(pts[k].x, pts[k].y, xc, yc);
+    }
+    vctx.lineWidth = 1.6;
+    vctx.lineJoin = 'round';
     vctx.strokeStyle = grad;
-    vctx.shadowColor = 'rgba(246,200,122,.55)';
-    vctx.shadowBlur = 12;
+    vctx.shadowColor = 'rgba(246,200,122,.5)';
+    vctx.shadowBlur = 9;
     vctx.stroke();
     vctx.shadowBlur = 0;
 
     /* soft glow underneath */
     vctx.beginPath();
-    for (var j=0;j<n;j+=2){
-      var x2 = (j/(n-1))*W;
-      var v2 = (waveData[j]-128)/128;
-      var y2 = mid + v2*amp;
-      if (j === 0) vctx.moveTo(x2,y2); else vctx.lineTo(x2,y2);
-    }
+    vctx.moveTo(pts[0].x, pts[0].y);
+    for (k=1;k<pts.length;k++) vctx.lineTo(pts[k].x, pts[k].y);
     vctx.lineTo(W, H);
     vctx.lineTo(0, H);
     vctx.closePath();
