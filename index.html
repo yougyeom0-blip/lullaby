@@ -720,6 +720,7 @@ function getNoise(ctx, kind){
   return buf;
 }
 
+var IR_LEN = 2.2;
 function makeIR(ctx, seconds, decay){
   var sr = ctx.sampleRate, len = Math.floor(sr*seconds);
   var buf = ctx.createBuffer(2, len, sr), c, i;
@@ -750,7 +751,7 @@ function buildMaster(ctx, opts){
   master.connect(comp); comp.connect(ctx.destination);
 
   var conv = ctx.createConvolver();
-  conv.buffer = makeIR(ctx, 3.0, 2.2);
+  conv.buffer = makeIR(ctx, IR_LEN, 2.2);
   var revWet = ctx.createGain(); revWet.gain.value = 0.62;
   conv.connect(revWet); revWet.connect(master);
   var revSend = ctx.createGain(); revSend.gain.value = 0.85; revSend.connect(conv);
@@ -1589,6 +1590,7 @@ function init(){
 /* debug hook (harmless, used for checking the engine) */
 window.__lulla = {
   meta: function(){ return metaFor(state.seed); },
+  setIR: function(v){ IR_LEN = v; },
   song: function(seed, secs){ return buildSong(seed, {tempo:state.tempo, lead:state.lead, acc:state.acc}, secs || 30); },
   renderTest: function(secs){
     secs = secs || 20;
