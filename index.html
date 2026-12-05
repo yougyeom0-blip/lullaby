@@ -992,6 +992,7 @@ function startPlayback(){
     A.ctx = ctx;
     if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
 
+    remember('seed', state.seed);
     var song = buildSong(state.seed, state, state.length*60);
     A.song = song;
     A.durTotal = state.length*60;
