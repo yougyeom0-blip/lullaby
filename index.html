@@ -1130,7 +1130,14 @@ function makeWav(){
   btn.disabled = true;
   $('renderLabel').textContent = 'WAV 만드는 중…';
   $('dlLink').hidden = true;
-  setStatus('약 ' + state.length + '분 분량을 그려내고 있어요. 잠시만 기다려 주세요.', false);
+  var t0ms = Date.now();
+  var tickMsg = function(){
+    var el = Math.floor((Date.now()-t0ms)/1000);
+    setStatus('그리는 중… ' + el + '초 · ' + state.length + '분 분량' +
+      (state.length >= 5 ? ' (긴 곡은 시간이 걸려요)' : ''), false);
+  };
+  tickMsg();
+  var msgTimer = setInterval(tickMsg, 900);
 
   var secs = state.length*60, sr = 44100, tail = 1.6;
   var total = secs + tail;
@@ -1166,11 +1173,13 @@ function makeWav(){
       }).catch(function(err){
         setStatus('렌더링에 실패했어요. 1분이나 3분으로 다시 시도해 주세요.', true);
       }).then(function(){
+        clearInterval(msgTimer);
         A.rendering = false;
         btn.disabled = false;
         $('renderLabel').textContent = 'WAV로 만들기';
       });
     } catch(err){
+      clearInterval(msgTimer);
       A.rendering = false;
       btn.disabled = false;
       $('renderLabel').textContent = 'WAV로 만들기';
