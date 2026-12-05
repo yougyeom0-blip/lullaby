@@ -593,10 +593,10 @@ function buildSong(seed, cfg, durationSec){
     if (c.q === 'M' && c.d === 0) padNotes.push(bass+23); /* maj7 shimmer on the tonic */
     for (i=0;i<padNotes.length;i++){
       events.push({t:t0, dur:barDur*1.05, midi:padNotes[i], voice:'pad',
-                   vel:(i===3?0.30:0.46), pan:(i-1)*0.13});
+                   vel:(i===3?0.26:0.34), pan:(i-1)*0.13});
     }
     /* low root */
-    events.push({t:t0, dur:barDur*0.92, midi:bass, voice:'piano', vel:0.30, pan:0});
+    events.push({t:t0, dur:barDur*0.92, midi:bass, voice:'piano', vel:0.26, pan:0});
 
     /* arpeggio */
     if (cfg.acc !== 'pad'){
@@ -605,7 +605,7 @@ function buildSong(seed, cfg, durationSec){
       var step = (cfg.acc === 'piano') ? 1 : 0.5;
       for (i=0;i<pat.length;i++){
         if (i > 0 && rng() < 0.07) continue;
-        var acc = (i % 4 === 0) ? 0.30 : 0.17;
+        var acc = (i % 4 === 0) ? 0.27 : 0.155;
         events.push({
           t: t0 + i*step*beat,
           dur: step*beat*1.9,
@@ -637,7 +637,7 @@ function buildSong(seed, cfg, durationSec){
         var midi = melodyMidi(d);
         events.push({
           t: t0 + bt*beat, dur: durBeats*beat, midi: midi, voice: cfg.lead,
-          vel: (bt === 0 ? 0.62 : 0.50) * (0.88 + rng()*0.24),
+          vel: (bt === 0 ? 0.70 : 0.56) * (0.88 + rng()*0.24),
           pan: clamp((midi-74)/70, -0.3, 0.3)
         });
         if (bt === 0 && rng() < 0.22){
@@ -726,13 +726,13 @@ function buildMaster(ctx, opts){
   var t0 = opts.t0 || 0, dur = opts.dur || 0;
 
   var master = ctx.createGain();
-  master.gain.setValueAtTime(0.92, t0);
+  master.gain.setValueAtTime(1.0, t0);
   if (dur > 4){
-    master.gain.setValueAtTime(0.92, t0 + dur - 2.6);
+    master.gain.setValueAtTime(1.0, t0 + dur - 2.6);
     master.gain.linearRampToValueAtTime(0.0001, t0 + dur);
   }
   var comp = ctx.createDynamicsCompressor();
-  comp.threshold.value = -18; comp.knee.value = 24; comp.ratio.value = 3;
+  comp.threshold.value = -15; comp.knee.value = 20; comp.ratio.value = 2.6;
   comp.attack.value = 0.01; comp.release.value = 0.35;
   master.connect(comp); comp.connect(ctx.destination);
 
@@ -750,7 +750,7 @@ function buildMaster(ctx, opts){
   dlp.connect(dlWet); dlWet.connect(master);
   var dlSend = ctx.createGain(); dlSend.gain.value = 0.32; dlSend.connect(delay);
 
-  var music = ctx.createGain(); music.gain.value = 0.72;
+  var music = ctx.createGain(); music.gain.value = 1.0;
   music.connect(master); music.connect(revSend); music.connect(dlSend);
 
   var amb = ctx.createGain(); amb.gain.value = 1.0;
