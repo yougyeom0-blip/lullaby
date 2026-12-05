@@ -485,6 +485,11 @@ var $$ = function(sel, root){ return Array.prototype.slice.call((root||document)
 var clamp = function(v,a,b){ return v<a?a:(v>b?b:v); };
 var MAJOR = [0,2,4,5,7,9,11];
 var NOTE_NAMES = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+var SHARP_NAMES = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+function spellPc(pc, keyRoot){
+  var names = (keyRoot === 5 || keyRoot === 10) ? NOTE_NAMES : SHARP_NAMES;
+  return names[((pc % 12) + 12) % 12];
+}
 var KEY_NAMES = {0:'다장조',2:'라장조',4:'마장조',5:'바장조',7:'사장조',9:'가장조',10:'내림나장조'};
 var INSTR_NAME = {musicbox:'오르골', piano:'펠트 피아노', pad:'몽환 패드', kalimba:'칼림바'};
 var midiHz = function(m){ return 440 * Math.pow(2, (m-69)/12); };
@@ -568,7 +573,7 @@ function metaFor(seed){
   var semis = [0,2,4,5,7,9,11];
   var chords = prog.chords.map(function(c){
     var pc = (keyRoot + semis[c.d % 7]) % 12;
-    return NOTE_NAMES[pc] + (c.q === 'M' ? '' : 'm');
+    return spellPc(pc, keyRoot) + (c.q === 'M' ? '' : 'm');
   });
   return {
     keyRoot: keyRoot, prog: prog,
