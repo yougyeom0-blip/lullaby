@@ -750,10 +750,10 @@ function buildMaster(ctx, opts){
   dlp.connect(dlWet); dlWet.connect(master);
   var dlSend = ctx.createGain(); dlSend.gain.value = 0.32; dlSend.connect(delay);
 
-  var music = ctx.createGain(); music.gain.value = 1.0;
+  var music = ctx.createGain(); music.gain.value = 1.45;
   music.connect(master); music.connect(revSend); music.connect(dlSend);
 
-  var amb = ctx.createGain(); amb.gain.value = 1.0;
+  var amb = ctx.createGain(); amb.gain.value = 1.2;
   amb.connect(master);
   var ambRev = ctx.createGain(); ambRev.gain.value = 0.18;
   amb.connect(ambRev); ambRev.connect(conv);
